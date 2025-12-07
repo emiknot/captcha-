@@ -1,70 +1,68 @@
-  // Expresiones regulares
-    const expresiones = {
-      nombre: /^(?=.{2,60}$)[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ '’-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)+$/,
-      telefono: /^(?:\+?52\s*)?(?:\(?\d{2,3}\)?[\s.-]?)?\d{3}[\s.-]?\d{3}[\s.-]?\d{4}$/,
-      correo: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
-      direccion: /^(?=.{5,120}$)[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9#ºª°.,\-\/\s]+$/
-    };
+document.getElementById("form-registro").addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-    // Referencias a los campos
-    const campos = {
-      nombre: document.getElementById('nombre'),
-      telefono: document.getElementById('telefono'),
-      correo: document.getElementById('correo'),
-      direccion: document.getElementById('direccion')
-    };
+    const nombre = document.getElementById("nombre");
+    const telefono = document.getElementById("telefono");
+    const correo = document.getElementById("correo");
+    const direccion = document.getElementById("direccion");
 
-    // Función de validación
-    function validarCampo(expresion, input, idError) {
-      const errorMsg = document.getElementById(idError);
-      if (expresion.test(input.value.trim())) {
-        input.classList.add('valido');
-        input.classList.remove('invalido');
-        errorMsg.classList.remove('activo');
-        return true;
-      } else {
-        input.classList.add('invalido');
-        input.classList.remove('valido');
-        errorMsg.classList.add('activo');
-        return false;
-      }
+    let valido = true;
+
+    // Validaciones
+    if (!/^[A-Za-zÁÉÍÓÚÑñ]+\s+[A-Za-zÁÉÍÓÚÑñ]+(\s+[A-Za-zÁÉÍÓÚÑñ]+)?$/.test(nombre.value)) {
+        nombre.classList.add("error");
+        valido = false;
+    } else nombre.classList.remove("error");
+
+    if (!/^\+?\d{10,13}$/.test(telefono.value)) {
+        telefono.classList.add("error");
+        valido = false;
+    } else telefono.classList.remove("error");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.value)) {
+        correo.classList.add("error");
+        valido = false;
+    } else correo.classList.remove("error");
+
+    if (direccion.value.trim().length < 5) {
+        direccion.classList.add("error");
+        valido = false;
+    } else direccion.classList.remove("error");
+
+    if (!valido) {
+        alert("⚠️ Corrige los campos marcados en rojo");
+        return;
     }
 
-    // Validar en tiempo real
-    for (let campo in campos) {
-      const input = campos[campo];
-      input.addEventListener('input', () => validarCampo(expresiones[campo], input, `error-${campo}`));
+    // Token CAPTCHA
+    const token = grecaptcha.getResponse();
+    if (!token) {
+        alert("⚠️ Primero valida el reCAPTCHA");
+        return;
     }
 
-    // Validar antes de enviar
-    const form = document.getElementById('form-registro');
-    const mensajeExito = document.getElementById('mensaje-exito');
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault(); // Evita enviar el formulario
-
-      let valido = true;
-      for (let campo in campos) {
-        const input = campos[campo];
-        if (!validarCampo(expresiones[campo], input, `error-${campo}`)) {
-          valido = false;
-        }
-      }
-
-      if (valido) {
-        mensajeExito.classList.add('activo');
-        form.reset();
-        // Quita las clases de validación después de enviar
-        Object.values(campos).forEach(input => {
-          input.classList.remove('valido');
-          input.classList.remove('invalido');
+    try {
+        const response = await fetch("http://localhost:3000/captcha", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                captcha: token,
+                nombre: nombre.value,
+                telefono: telefono.value,
+                correo: correo.value,
+                direccion: direccion.value
+            })
         });
 
-        // Oculta el mensaje después de unos segundos
-        setTimeout(() => {
-          mensajeExito.classList.remove('activo');
-        }, 4000);
-      } else {
-        mensajeExito.classList.remove('activo');
-      }
-    });
+        const data = await response.json();
+        console.log("📌 Respuesta del servidor:", data);
+
+        alert(data.mensaje);
+
+        grecaptcha.reset(); // limpia el captcha
+
+    } catch (error) {
+        console.error(error);
+        alert("❌ Error al conectar con backend");
+    }
+});

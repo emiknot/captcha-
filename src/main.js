@@ -1,48 +1,31 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+import "./src/estilos.css";
+import { validarYEnviar } from "./src/script.js";
 
-document.querySelector('#app').innerHTML = `
+document.querySelector("#app").innerHTML = `
+  <form id="form-registro" novalidate>
 
-  <form action="?" method="POST" class="form" novalidate id="form-registro">
     <h2>Registro al TESI</h2>
 
-    <!-- NOMBRE -->
-    <label for="nombre">Nombre completo:</label>
-    <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez López" required>
-    <div class="mensaje-error" id="error-nombre">Debe ingresar al menos dos palabras válidas (solo letras y espacios).</div>
+    <label>Nombre completo:</label>
+    <input type="text" id="nombre" required />
+    <div class="mensaje-error" id="error-nombre"></div>
 
-    <!-- TELÉFONO -->
-    <label for="telefono">Teléfono:</label>
-    <input type="tel" id="telefono" name="telefono" placeholder="Ej. +52 55 1234 5678" required>
-    <div class="mensaje-error" id="error-telefono">Número no válido. Ejemplo: 5512345678 o +52 55 1234 5678.</div>
+    <label>Teléfono:</label>
+    <input type="tel" id="telefono" required />
+    <div class="mensaje-error" id="error-telefono"></div>
 
-    <!-- CORREO -->
-    <label for="correo">Correo electrónico:</label>
-    <input type="email" id="correo" name="correo" placeholder="Ej. usuario@ejemplo.com" required>
-    <div class="mensaje-error" id="error-correo">Correo no válido. Ejemplo: usuario@ejemplo.com</div>
+    <label>Correo electrónico:</label>
+    <input type="email" id="correo" required />
+    <div class="mensaje-error" id="error-correo"></div>
 
-    <!-- DIRECCIÓN -->
-    <label for="direccion">Dirección:</label>
-    <input type="text" id="direccion" name="direccion" placeholder="Ej. Calle 10 #123, Col. Centro" required>
-    <div class="mensaje-error" id="error-direccion">Debe tener entre 5 y 120 caracteres. Puede incluir letras, números y símbolos (#, ., ,, -, /, °).</div>
+    <label>Dirección:</label>
+    <input type="text" id="direccion" required />
+    <div class="mensaje-error" id="error-direccion"></div>
 
-    <div class="g-recaptcha" data-sitekey="6LejlggsAAAAAAWMfcQa5IoTAyxJWPI42Ji5kd2x"></div>
+    <div class="g-recaptcha" data-sitekey="6LdDaBMsAAAAABygIRqv3aF1yOt-YuejFq8AHTGX"></div>
 
     <button type="submit">Registrar</button>
-    <div class="mensaje-exito" id="mensaje-exito">✅ Registro exitoso. ¡Gracias por registrarte!</div>
   </form>
+`;
 
-  <script type="text/javascript">
-    var onloadCallback = function() {
-      alert("grecaptcha is ready!");
-    };
-  </script>
-  <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit"
-    async defer>
-  </script>
-  <script src="script.js"> </script>
-`
-
-setupCounter(document.querySelector('#counter'))
+validarYEnviar();

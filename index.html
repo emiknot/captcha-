@@ -7,82 +7,33 @@
   <link rel="stylesheet" href="src/estilos.css">
   <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
+
 <body>
 
-  <form action="#" method="POST" class="form" novalidate id="form-registro">
+  <form class="form" id="form-registro" novalidate>
     <h2>Registro al TESI</h2>
 
-    <!-- NOMBRE -->
     <label for="nombre">Nombre completo:</label>
-    <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez López" required>
-    <div class="mensaje-error" id="error-nombre">Debe ingresar al menos dos palabras válidas (solo letras y espacios).</div>
+    <input type="text" id="nombre" placeholder="Ej. Juan Pérez López" required>
+    <div class="mensaje-error" id="error-nombre">Debe ingresar al menos dos palabras válidas.</div>
 
-    <!-- TELÉFONO -->
     <label for="telefono">Teléfono:</label>
-    <input type="tel" id="telefono" name="telefono" placeholder="Ej. +52 55 1234 5678" required>
-    <div class="mensaje-error" id="error-telefono">Número no válido. Ejemplo: 5512345678 o +52 55 1234 5678.</div>
+    <input type="tel" id="telefono" placeholder="Ej. 5512345678" required>
+    <div class="mensaje-error" id="error-telefono">Número inválido.</div>
 
-    <!-- CORREO -->
     <label for="correo">Correo electrónico:</label>
-    <input type="email" id="correo" name="correo" placeholder="Ej. usuario@ejemplo.com" required>
-    <div class="mensaje-error" id="error-correo">Correo no válido. Ejemplo: usuario@ejemplo.com</div>
+    <input type="email" id="correo" placeholder="Ej. usuario@ejemplo.com" required>
+    <div class="mensaje-error" id="error-correo">Correo inválido.</div>
 
-    <!-- DIRECCIÓN -->
     <label for="direccion">Dirección:</label>
-    <input type="text" id="direccion" name="direccion" placeholder="Ej. Calle 10 #123, Col. Centro" required>
-    <div class="mensaje-error" id="error-direccion">Debe tener entre 5 y 120 caracteres. Puede incluir letras, números y símbolos (#, ., ,, -, /, °).</div>
+    <input type="text" id="direccion" placeholder="Ej. Calle 10 #123, Centro" required>
+    <div class="mensaje-error" id="error-direccion">Debe tener entre 5 y 120 caracteres.</div>
 
     <div class="g-recaptcha" data-sitekey="6LdDaBMsAAAAABygIRqv3aF1yOt-YuejFq8AHTGX"></div>
 
-    <button type="submit" id="myForm">Registrar dos </button>
-    <button type="button" id="verRespuesta">Ver respuesta</button>
-    <div class="mensaje-exito" id="mensaje-exito">✅ Registro exitoso. ¡Gracias por registrarte!</div>
+    <button type="submit" id="btnRegistrar">Registrar</button>
   </form>
 
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-  <script>
-    document.getElementById("verRespuesta").addEventListener("click", async () => {
-      const token = grecaptcha.getResponse();
-
-      if (!token) {
-        alert("Primero resuelve el reCAPTCHA");
-        return;
-      }
-
-      // Tomamos los datos del formulario
-      const nombre = document.getElementById('nombre').value;
-      const telefono = document.getElementById('telefono').value;
-      const correo = document.getElementById('correo').value;
-      const direccion = document.getElementById('direccion').value;
-
-      try {
-        const response = await fetch('http://localhost:3000/captcha/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            captcha: token,
-            nombre,
-            telefono,
-            correo,
-            direccion
-          })
-        });
-
-        const data = await response.json();
-
-        // 👇 AQUÍ SE MUESTRA EN EL RECUADRO (alert) LO QUE REGRESA EL BACK
-        alert(data.mensaje);
-
-        console.log('Respuesta del back:', data);
-      } catch (error) {
-        console.error(error);
-        alert('Error al comunicarse con el servidor');
-      }
-    });
-  </script>
-    <script src="src/script.js"></script>
+  <script src="src/script.js"></script>
 </body>
 </html>
